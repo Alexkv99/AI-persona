@@ -1,0 +1,79 @@
+{
+  "_meta": {
+    "title": "LivePortrait Facial Animation",
+    "description": "Animates facial expressions on a still character image using LivePortrait. Takes a high-quality front-facing character image and a driving video to transfer expressions.",
+    "expressions": ["smile", "wink", "head_tilt", "looking_around", "laugh"],
+    "driving_videos": "Place 2-3 second driving videos in ./assets/driving_videos/ showing different facial movements. Record yourself or source from open datasets."
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "character_front_face.png"
+    },
+    "_meta": {
+      "title": "Load Character Front Face (high-res, clear, front-facing)"
+    }
+  },
+  "11": {
+    "class_type": "VHS_LoadVideo",
+    "inputs": {
+      "video": "driving_smile.mp4",
+      "force_rate": 0,
+      "force_size": "Disabled",
+      "frame_load_cap": 60,
+      "skip_first_frames": 0,
+      "select_every_nth": 1
+    },
+    "_meta": {
+      "title": "Load Driving Video"
+    }
+  },
+  "20": {
+    "class_type": "LivePortraitProcess",
+    "inputs": {
+      "source_image": ["10", 0],
+      "driving_images": ["11", 0],
+      "dsize": 512,
+      "scale": 2.3,
+      "vx_ratio": 0.0,
+      "vy_ratio": -0.125,
+      "lip_zero": true,
+      "eye_retargeting": false,
+      "lip_retargeting": false,
+      "stitching": true,
+      "relative": true
+    },
+    "_meta": {
+      "title": "LivePortrait — Animate Face"
+    }
+  },
+  "30": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["20", 0],
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "animations/face_anim",
+      "format": "image/gif",
+      "pingpong": false,
+      "save_output": true
+    },
+    "_meta": {
+      "title": "Export GIF"
+    }
+  },
+  "31": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["20", 0],
+      "frame_rate": 24,
+      "loop_count": 0,
+      "filename_prefix": "animations/face_anim",
+      "format": "video/h264-mp4",
+      "save_output": true
+    },
+    "_meta": {
+      "title": "Export MP4"
+    }
+  }
+}

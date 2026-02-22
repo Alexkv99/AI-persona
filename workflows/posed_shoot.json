@@ -1,0 +1,140 @@
+{
+  "_meta": {
+    "title": "Pose-Controlled Character Shoot",
+    "description": "Generates character images with ControlNet OpenPose for pose control. Supports outfit/background customization via prompt editing. Uses SDXL base + IP-Adapter for character consistency.",
+    "inputs": "1) Pose reference image (processed through OpenPose), 2) Outfit description in prompt, 3) Background/setting in prompt"
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "RealVisXL_V5.0.safetensors"
+    },
+    "_meta": {
+      "title": "Load SDXL Model"
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference_face.png"
+    },
+    "_meta": {
+      "title": "Character Reference Face"
+    }
+  },
+  "11": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "pose_reference.png"
+    },
+    "_meta": {
+      "title": "Pose Reference Image"
+    }
+  },
+  "14": {
+    "class_type": "ControlNetLoader",
+    "inputs": {
+      "control_net_name": "control-lora-openposeXL2-rank256.safetensors"
+    },
+    "_meta": {
+      "title": "Load OpenPose ControlNet"
+    }
+  },
+  "15": {
+    "class_type": "DWPreprocessor",
+    "inputs": {
+      "image": ["11", 0],
+      "detect_hand": "enable",
+      "detect_body": "enable",
+      "detect_face": "enable",
+      "resolution": 1024
+    },
+    "_meta": {
+      "title": "OpenPose Preprocessor"
+    }
+  },
+  "20": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "photo of a young woman wearing a casual white t-shirt and jeans, standing confidently, natural daylight, outdoor park, high quality, detailed face, sharp focus, 8k",
+      "clip": ["4", 1]
+    },
+    "_meta": {
+      "title": "Positive Prompt — Edit outfit/setting here"
+    }
+  },
+  "21": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "deformed, ugly, bad anatomy, bad hands, extra fingers, blurry, watermark, text, low quality, cartoon, anime",
+      "clip": ["4", 1]
+    },
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "25": {
+    "class_type": "ControlNetApplyAdvanced",
+    "inputs": {
+      "positive": ["20", 0],
+      "negative": ["21", 0],
+      "control_net": ["14", 0],
+      "image": ["15", 0],
+      "strength": 0.8,
+      "start_percent": 0.0,
+      "end_percent": 0.9
+    },
+    "_meta": {
+      "title": "Apply Pose ControlNet"
+    }
+  },
+  "30": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Empty Latent"
+    }
+  },
+  "40": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["4", 0],
+      "positive": ["25", 0],
+      "negative": ["25", 1],
+      "latent_image": ["30", 0],
+      "seed": 42,
+      "steps": 30,
+      "cfg": 7.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "50": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["40", 0],
+      "vae": ["4", 2]
+    },
+    "_meta": {
+      "title": "Decode"
+    }
+  },
+  "60": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["50", 0],
+      "filename_prefix": "shoots/posed"
+    },
+    "_meta": {
+      "title": "Save Output"
+    }
+  }
+}

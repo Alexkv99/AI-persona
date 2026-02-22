@@ -1,0 +1,49 @@
+# AI Persona Pipeline - Python Dependencies
+
+# Core
+torch>=2.1.0
+torchvision>=0.16.0
+torchaudio>=2.1.0
+
+# Face detection & embedding
+insightface>=0.7.3
+onnxruntime-gpu>=1.16.0
+mediapipe>=0.10.0
+
+# Image processing
+Pillow>=10.0.0
+opencv-python>=4.8.0
+scikit-image>=0.21.0
+
+# Image quality & metrics
+lpips>=0.1.4
+numpy>=1.24.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+
+# Auto-captioning
+# transformers>=4.35.0  # Uncomment if using BLIP-2/WD-tagger locally
+
+# Color correction & post-processing
+colour-science>=0.4.3
+
+# Batch processing & API
+requests>=2.31.0
+websocket-client>=1.6.0
+aiohttp>=3.9.0
+
+# Reporting
+jinja2>=3.1.0
+pandas>=2.1.0
+matplotlib>=3.8.0
+
+# Content planning
+pyyaml>=6.0.0
+
+# Progress & CLI
+tqdm>=4.66.0
+rich>=13.0.0
+click>=8.1.0
+
+# Invisible watermarking (optional)
+invisible-watermark>=0.2.0

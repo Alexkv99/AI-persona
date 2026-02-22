@@ -1,0 +1,64 @@
+{
+  "_meta": {
+    "title": "LoRA Training Configuration",
+    "description": "Config for Kohya_ss SDXL LoRA training. Only use if zero-shot models from Phase 2 don't meet quality bar.",
+    "tips": {
+      "overfitting_signs": "Generated images look identical to training images, lack variety, or copy backgrounds from training data.",
+      "underfitting_signs": "Character doesn't look like the reference, face changes between generations, low similarity scores.",
+      "picking_best_epoch": "Compare outputs at epoch 5, 10, 15, 20. Pick the epoch that balances identity similarity with variety. Usually epoch 10-15 is optimal.",
+      "testing": "Generate 10 test images at each checkpoint epoch. Run curate_character.py similarity scoring to pick the best."
+    }
+  },
+  "model": {
+    "pretrained_model_name_or_path": "./ComfyUI/models/checkpoints/RealVisXL_V5.0.safetensors",
+    "v2": false,
+    "v_parameterization": false,
+    "sdxl": true
+  },
+  "dataset": {
+    "train_data_dir": "./training_data/",
+    "resolution": 1024,
+    "enable_bucket": true,
+    "min_bucket_reso": 768,
+    "max_bucket_reso": 1280,
+    "bucket_reso_steps": 64
+  },
+  "training": {
+    "output_dir": "./ComfyUI/models/lora/my_character/",
+    "output_name": "ohgirl_character",
+    "max_train_epochs": 20,
+    "train_batch_size": 1,
+    "learning_rate": 0.0001,
+    "lr_scheduler": "cosine",
+    "lr_warmup_steps": 100,
+    "optimizer_type": "AdamW8bit",
+    "mixed_precision": "fp16",
+    "gradient_checkpointing": true,
+    "gradient_accumulation_steps": 1,
+    "max_grad_norm": 1.0,
+    "seed": 42,
+    "save_every_n_epochs": 5,
+    "save_model_as": "safetensors"
+  },
+  "network": {
+    "network_module": "networks.lora",
+    "network_dim": 32,
+    "network_alpha": 16,
+    "network_train_unet_only": false,
+    "network_train_text_encoder_only": false
+  },
+  "data_processing": {
+    "num_repeats": 10,
+    "caption_extension": ".txt",
+    "shuffle_caption": true,
+    "keep_tokens": 1,
+    "color_aug": false,
+    "flip_aug": false,
+    "random_crop": false
+  },
+  "regularization": {
+    "reg_data_dir": "",
+    "note": "Leave empty for no regularization images. For better results, generate 200+ generic 'a woman' images as reg set."
+  },
+  "trigger_word": "ohgirl"
+}

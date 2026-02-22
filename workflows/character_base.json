@@ -1,0 +1,85 @@
+{
+  "_meta": {
+    "title": "Base Character Generator",
+    "description": "Generates a batch of base character images using SDXL (RealVisXL). Customize the positive prompt to define your character's appearance. Run FaceDetailer and upscale on outputs.",
+    "usage": "Adjust positive prompt text to change hair color, eye color, ethnicity, style. Generate 20+ images, then run curate_character.py to select the best."
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "RealVisXL_V5.0.safetensors"
+    },
+    "_meta": {
+      "title": "Load SDXL Model"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "photo of a young woman, brunette hair, green eyes, natural beauty, soft smile, natural lighting, high quality, detailed face, sharp focus, 8k, professional photography, clean skin, symmetrical face",
+      "clip": ["4", 1]
+    },
+    "_meta": {
+      "title": "Positive Prompt — EDIT THIS to define your character"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "deformed, ugly, bad anatomy, bad hands, extra fingers, blurry, watermark, text, low quality, cartoon, anime, painting, illustration, disfigured, mutated, cross-eyed, oversaturated, 3d render",
+      "clip": ["4", 1]
+    },
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "10": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 4
+    },
+    "_meta": {
+      "title": "Empty Latent (batch_size=4, run 5x for 20 images)"
+    }
+  },
+  "20": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["10", 0],
+      "seed": 42,
+      "steps": 30,
+      "cfg": 7.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "KSampler — Change seed each run for variety"
+    }
+  },
+  "30": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["20", 0],
+      "vae": ["4", 2]
+    },
+    "_meta": {
+      "title": "Decode"
+    }
+  },
+  "40": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["30", 0],
+      "filename_prefix": "character_base/base"
+    },
+    "_meta": {
+      "title": "Save Base Images"
+    }
+  }
+}

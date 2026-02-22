@@ -1,0 +1,156 @@
+{
+  "_meta": {
+    "title": "PuLID Flux II Benchmark",
+    "description": "Benchmark workflow for PuLID Flux II character consistency. Loads Flux.1-dev GGUF + PuLID adapter, takes a reference face image, and generates test images.",
+    "model": "PuLID Flux II",
+    "vram_estimate": "12-14GB"
+  },
+  "6": {
+    "class_type": "UNETLoaderGGUF",
+    "inputs": {
+      "unet_name": "flux1-dev-Q5_K_S.gguf"
+    },
+    "_meta": {
+      "title": "Load Flux GGUF Model"
+    }
+  },
+  "7": {
+    "class_type": "DualCLIPLoader",
+    "inputs": {
+      "clip_name1": "clip_l.safetensors",
+      "clip_name2": "t5xxl_fp8_e4m3fn.safetensors",
+      "type": "flux"
+    },
+    "_meta": {
+      "title": "Load CLIP + T5"
+    }
+  },
+  "8": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "_meta": {
+      "title": "Load Flux VAE"
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference_face.png"
+    },
+    "_meta": {
+      "title": "Load Reference Face"
+    }
+  },
+  "15": {
+    "class_type": "PulidFluxModelLoader",
+    "inputs": {
+      "pulid_file": "pulid_flux_v0.9.1.safetensors"
+    },
+    "_meta": {
+      "title": "Load PuLID Model"
+    }
+  },
+  "16": {
+    "class_type": "PulidFluxInsightFaceLoader",
+    "inputs": {
+      "provider": "CPU"
+    },
+    "_meta": {
+      "title": "Load InsightFace"
+    }
+  },
+  "17": {
+    "class_type": "PulidFluxEvaClipLoader",
+    "inputs": {},
+    "_meta": {
+      "title": "Load EVA CLIP"
+    }
+  },
+  "20": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "photo of a young woman wearing a casual white t-shirt and jeans, front-facing portrait, natural daylight, indoor studio with white background, high quality, detailed face, sharp focus, 8k",
+      "clip": ["7", 0]
+    },
+    "_meta": {
+      "title": "Positive Prompt"
+    }
+  },
+  "25": {
+    "class_type": "ApplyPulidFlux",
+    "inputs": {
+      "model": ["6", 0],
+      "pulid_model": ["15", 0],
+      "eva_clip": ["17", 0],
+      "face_analysis": ["16", 0],
+      "image": ["10", 0],
+      "weight": 0.85,
+      "start_at": 0.0,
+      "end_at": 1.0
+    },
+    "_meta": {
+      "title": "Apply PuLID Face"
+    }
+  },
+  "30": {
+    "class_type": "FluxGuidance",
+    "inputs": {
+      "guidance": 3.0,
+      "conditioning": ["20", 0]
+    },
+    "_meta": {
+      "title": "Flux Guidance"
+    }
+  },
+  "35": {
+    "class_type": "EmptySD3LatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Empty Latent"
+    }
+  },
+  "40": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["25", 0],
+      "positive": ["30", 0],
+      "negative": ["20", 0],
+      "latent_image": ["35", 0],
+      "seed": 42,
+      "steps": 25,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "45": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["40", 0],
+      "vae": ["8", 0]
+    },
+    "_meta": {
+      "title": "Decode"
+    }
+  },
+  "50": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["45", 0],
+      "filename_prefix": "benchmark/pulid_flux"
+    },
+    "_meta": {
+      "title": "Save Output"
+    }
+  }
+}
