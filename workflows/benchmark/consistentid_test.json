@@ -1,0 +1,111 @@
+{
+  "_meta": {
+    "title": "ConsistentID Benchmark",
+    "description": "Benchmark workflow for ConsistentID (SDXL-based). Fine-grained facial identity preservation using multimodal facial prompts from a single reference.",
+    "model": "ConsistentID",
+    "vram_estimate": "8-10GB",
+    "notes": "Requires ConsistentID model from JackAILab/ConsistentID on HuggingFace. Uses IP-Adapter-FaceID-Plus internally."
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "RealVisXL_V5.0.safetensors"
+    },
+    "_meta": {
+      "title": "Load SDXL Base Model"
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference_face.png"
+    },
+    "_meta": {
+      "title": "Load Reference Face"
+    }
+  },
+  "12": {
+    "class_type": "IPAdapterFaceID",
+    "inputs": {
+      "model": ["4", 0],
+      "image": ["10", 0],
+      "ipadapter_file": "ip-adapter-faceid-plusv2_sdxl.bin",
+      "weight": 0.85,
+      "noise": 0.0,
+      "start_at": 0.0,
+      "end_at": 1.0
+    },
+    "_meta": {
+      "title": "Apply FaceID Adapter"
+    }
+  },
+  "20": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "photo of a young woman wearing a casual white t-shirt and jeans, front-facing portrait, natural daylight, indoor studio with white background, high quality, detailed face, sharp focus, 8k",
+      "clip": ["4", 1]
+    },
+    "_meta": {
+      "title": "Positive Prompt"
+    }
+  },
+  "21": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "deformed, ugly, bad anatomy, bad hands, extra fingers, blurry, watermark, text, low quality, cartoon, anime, painting, illustration",
+      "clip": ["4", 1]
+    },
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "30": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Empty Latent"
+    }
+  },
+  "40": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["12", 0],
+      "positive": ["20", 0],
+      "negative": ["21", 0],
+      "latent_image": ["30", 0],
+      "seed": 42,
+      "steps": 30,
+      "cfg": 7.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "45": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["40", 0],
+      "vae": ["4", 2]
+    },
+    "_meta": {
+      "title": "Decode"
+    }
+  },
+  "50": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["45", 0],
+      "filename_prefix": "benchmark/consistentid"
+    },
+    "_meta": {
+      "title": "Save Output"
+    }
+  }
+}

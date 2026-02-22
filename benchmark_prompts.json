@@ -1,0 +1,96 @@
+{
+  "reference_description": "A reference face image of the character should be provided as input to each model. Generate or source a high-quality, front-facing portrait photo of a young woman with clear facial features, even lighting, and neutral expression.",
+  "test_prompts": [
+    {
+      "id": "casual_front_day",
+      "outfit": "casual white t-shirt and jeans",
+      "pose": "front-facing portrait",
+      "lighting": "natural daylight",
+      "setting": "indoor studio with white background",
+      "prompt": "photo of a young woman wearing a casual white t-shirt and jeans, front-facing portrait, natural daylight, indoor studio with white background, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "casual_threequarter_day",
+      "outfit": "casual white t-shirt and jeans",
+      "pose": "3/4 view portrait",
+      "lighting": "natural daylight",
+      "setting": "indoor studio with white background",
+      "prompt": "photo of a young woman wearing a casual white t-shirt and jeans, 3/4 view portrait, natural daylight, indoor studio with white background, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "casual_profile_day",
+      "outfit": "casual white t-shirt and jeans",
+      "pose": "side profile portrait",
+      "lighting": "natural daylight",
+      "setting": "indoor studio with white background",
+      "prompt": "photo of a young woman wearing a casual white t-shirt and jeans, side profile portrait, natural daylight, indoor studio with white background, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "formal_front_day",
+      "outfit": "elegant black evening dress",
+      "pose": "front-facing portrait",
+      "lighting": "natural daylight",
+      "setting": "outdoor park with trees",
+      "prompt": "photo of a young woman wearing an elegant black evening dress, front-facing portrait, natural daylight, outdoor park with green trees in background, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "formal_threequarter_golden",
+      "outfit": "elegant black evening dress",
+      "pose": "3/4 view portrait",
+      "lighting": "golden hour warm light",
+      "setting": "outdoor park with trees",
+      "prompt": "photo of a young woman wearing an elegant black evening dress, 3/4 view portrait, golden hour warm light, outdoor park with trees, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "formal_profile_golden",
+      "outfit": "elegant black evening dress",
+      "pose": "side profile portrait",
+      "lighting": "golden hour warm light",
+      "setting": "outdoor park with trees",
+      "prompt": "photo of a young woman wearing an elegant black evening dress, side profile portrait, golden hour warm light, outdoor park with trees, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "athletic_front_day",
+      "outfit": "athletic wear, sports bra and leggings",
+      "pose": "front-facing portrait, standing confidently",
+      "lighting": "natural daylight",
+      "setting": "modern gym interior",
+      "prompt": "photo of a young woman wearing athletic wear sports bra and leggings, front-facing portrait standing confidently, natural daylight, modern gym interior, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "athletic_threequarter_day",
+      "outfit": "athletic wear, sports bra and leggings",
+      "pose": "3/4 view portrait",
+      "lighting": "natural daylight",
+      "setting": "modern gym interior",
+      "prompt": "photo of a young woman wearing athletic wear sports bra and leggings, 3/4 view portrait, natural daylight, modern gym interior, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "casual_front_golden",
+      "outfit": "cozy oversized sweater",
+      "pose": "front-facing portrait, slight smile",
+      "lighting": "golden hour warm light",
+      "setting": "cozy living room with warm tones",
+      "prompt": "photo of a young woman wearing a cozy oversized sweater, front-facing portrait with slight smile, golden hour warm light, cozy living room with warm tones, high quality, detailed face, sharp focus, 8k"
+    },
+    {
+      "id": "casual_threequarter_golden",
+      "outfit": "cozy oversized sweater",
+      "pose": "3/4 view portrait, looking away",
+      "lighting": "golden hour warm light",
+      "setting": "cozy living room with warm tones",
+      "prompt": "photo of a young woman wearing a cozy oversized sweater, 3/4 view portrait looking slightly away, golden hour warm light, cozy living room with warm tones, high quality, detailed face, sharp focus, 8k"
+    }
+  ],
+  "negative_prompt": "deformed, ugly, bad anatomy, bad hands, extra fingers, blurry, watermark, text, low quality, cartoon, anime, painting, illustration, disfigured, mutated, cross-eyed",
+  "generation_settings": {
+    "width": 1024,
+    "height": 1024,
+    "steps": 30,
+    "cfg": 7.0,
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "seed_start": 42,
+    "batch_per_prompt": 1
+  }
+}

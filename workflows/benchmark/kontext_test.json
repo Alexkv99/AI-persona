@@ -1,0 +1,115 @@
+{
+  "_meta": {
+    "title": "Flux.1 Kontext Dev Benchmark",
+    "description": "Benchmark workflow for Flux.1 Kontext dev. Uses native character consistency via reference image input + text editing instructions.",
+    "model": "Flux.1 Kontext dev",
+    "vram_estimate": "12-16GB (FP8)"
+  },
+  "5": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "flux1-kontext-dev.safetensors",
+      "weight_dtype": "fp8_e4m3fn"
+    },
+    "_meta": {
+      "title": "Load Kontext Model (FP8)"
+    }
+  },
+  "7": {
+    "class_type": "DualCLIPLoader",
+    "inputs": {
+      "clip_name1": "clip_l.safetensors",
+      "clip_name2": "t5xxl_fp8_e4m3fn.safetensors",
+      "type": "flux"
+    },
+    "_meta": {
+      "title": "Load CLIP + T5"
+    }
+  },
+  "8": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "_meta": {
+      "title": "Load Flux VAE"
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference_face.png"
+    },
+    "_meta": {
+      "title": "Load Reference Face"
+    }
+  },
+  "12": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": ["10", 0],
+      "vae": ["8", 0]
+    },
+    "_meta": {
+      "title": "Encode Reference to Latent"
+    }
+  },
+  "20": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Change the outfit to a casual white t-shirt and jeans. Place her in an indoor studio with white background, natural daylight. Keep the same face and identity.",
+      "clip": ["7", 0]
+    },
+    "_meta": {
+      "title": "Edit Instruction (Positive)"
+    }
+  },
+  "30": {
+    "class_type": "FluxGuidance",
+    "inputs": {
+      "guidance": 3.5,
+      "conditioning": ["20", 0]
+    },
+    "_meta": {
+      "title": "Flux Guidance"
+    }
+  },
+  "40": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["5", 0],
+      "positive": ["30", 0],
+      "negative": ["20", 0],
+      "latent_image": ["12", 0],
+      "seed": 42,
+      "steps": 28,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 0.85
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "45": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["40", 0],
+      "vae": ["8", 0]
+    },
+    "_meta": {
+      "title": "Decode"
+    }
+  },
+  "50": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["45", 0],
+      "filename_prefix": "benchmark/kontext"
+    },
+    "_meta": {
+      "title": "Save Output"
+    }
+  }
+}

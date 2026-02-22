@@ -1,0 +1,152 @@
+{
+  "_meta": {
+    "title": "AnimateDiff Character Animation",
+    "description": "Generates 16-24 frame animation loops of the character using AnimateDiff. Takes a still character image as input and applies motion. Exports as GIF and MP4.",
+    "vram_note": "On 16GB VRAM, use 768x768 resolution and 16 frames max.",
+    "motion_types": ["subtle_movement", "head_turn", "hair_blowing", "walking"],
+    "settings": {
+      "frame_count": "16 (subtle) to 24 (walking). Lower for 16GB VRAM.",
+      "fps": "8 for subtle movements, 12 for walking",
+      "motion_scale": "Adjust AnimateDiff motion scale: 0.5 (subtle) to 1.2 (dramatic)",
+      "consistency_tip": "Lower denoise (0.4-0.6) preserves more of the original character"
+    }
+  },
+  "4": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "RealVisXL_V5.0.safetensors"
+    },
+    "_meta": {
+      "title": "Load SDXL Model"
+    }
+  },
+  "6": {
+    "class_type": "ADE_LoadAnimateDiffModel",
+    "inputs": {
+      "model_name": "mm_sdxl_v10_beta.ckpt"
+    },
+    "_meta": {
+      "title": "Load AnimateDiff Motion Module"
+    }
+  },
+  "7": {
+    "class_type": "ADE_ApplyAnimateDiffModel",
+    "inputs": {
+      "model": ["4", 0],
+      "motion_model": ["6", 0],
+      "motion_scale": 0.8,
+      "start_percent": 0.0,
+      "end_percent": 1.0
+    },
+    "_meta": {
+      "title": "Apply AnimateDiff"
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "character_still.png"
+    },
+    "_meta": {
+      "title": "Load Character Still Image"
+    }
+  },
+  "12": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": ["10", 0],
+      "vae": ["4", 2]
+    },
+    "_meta": {
+      "title": "Encode Still to Latent"
+    }
+  },
+  "20": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "photo of a young woman, subtle head movement, hair blowing gently in wind, natural lighting, high quality, detailed face, smooth motion",
+      "clip": ["4", 1]
+    },
+    "_meta": {
+      "title": "Positive Prompt (describe motion)"
+    }
+  },
+  "21": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "deformed, ugly, bad anatomy, blurry, static, frozen, low quality, jittery, flickering",
+      "clip": ["4", 1]
+    },
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "30": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 768,
+      "height": 768,
+      "batch_size": 16
+    },
+    "_meta": {
+      "title": "Empty Latent (16 frames at 768x768 for 16GB VRAM)"
+    }
+  },
+  "40": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["7", 0],
+      "positive": ["20", 0],
+      "negative": ["21", 0],
+      "latent_image": ["30", 0],
+      "seed": 42,
+      "steps": 25,
+      "cfg": 7.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.55
+    },
+    "_meta": {
+      "title": "KSampler (denoise 0.55 for character preservation)"
+    }
+  },
+  "50": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["40", 0],
+      "vae": ["4", 2]
+    },
+    "_meta": {
+      "title": "Decode Frames"
+    }
+  },
+  "60": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["50", 0],
+      "frame_rate": 8,
+      "loop_count": 0,
+      "filename_prefix": "animations/animated",
+      "format": "image/gif",
+      "pingpong": true,
+      "save_output": true
+    },
+    "_meta": {
+      "title": "Export GIF (looping)"
+    }
+  },
+  "61": {
+    "class_type": "VHS_VideoCombine",
+    "inputs": {
+      "images": ["50", 0],
+      "frame_rate": 8,
+      "loop_count": 0,
+      "filename_prefix": "animations/animated",
+      "format": "video/h264-mp4",
+      "save_output": true
+    },
+    "_meta": {
+      "title": "Export MP4"
+    }
+  }
+}
